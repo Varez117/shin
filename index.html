@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Navidad, Shin Ha-ri</title>
+
+  <!-- Vista previa elegante para WhatsApp / redes (Open Graph y Twitter) -->
+  <meta
+    name="description"
+    content="Un pequeño detalle navideño guardado dentro de una esfera de nieve, para Shin Ha-ri."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:title" content="Para Shin Ha-ri — Feliz Navidad" />
+  <meta
+    property="og:description"
+    content="Frota o agita la esfera de nieve para descubrir el mensaje que guardé aquí para ti."
+  />
+  <!-- Reemplaza por tu dominio público al subirlo (WhatsApp requiere URL https:// completa) -->
+  <meta property="og:image" content="https://tu-sitio.com/portada-navidad.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Esfera de nieve navideña para Shin Ha-ri" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Para Shin Ha-ri — Feliz Navidad" />
+  <meta
+    name="twitter:description"
+    content="Frota o agita la esfera de nieve para descubrir el mensaje que guardé aquí para ti."
+  />
+  <meta name="twitter:image" content="https://tu-sitio.com/portada-navidad.png" />
+  <meta name="theme-color" content="#3a0f1a" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Great+Vibes&family=Quicksand:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nieve exterior suave -->
+  <canvas id="ambientSnowCanvas" class="ambient-snow" aria-hidden="true"></canvas>
+
+  <!-- Destellos dorados -->
+  <canvas id="sparkleCanvas" class="sparkle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Luces cálidas bokeh de fondo -->
+  <div class="ambient-lights" aria-hidden="true">
+    <span class="bokeh b1"></span>
+    <span class="bokeh b2"></span>
+    <span class="bokeh b3"></span>
+    <span class="bokeh b4"></span>
+    <span class="bokeh b5"></span>
+  </div>
+
+  <!-- Controles de audio con selector de melodía y volumen suave -->
+  <div class="audio-controls" role="region" aria-label="Controles de música">
+    <select id="melodySelect" class="melody-select" aria-label="Elegir melodía navideña">
+      <option value="silentNight">Noche de Paz</option>
+      <option value="merryChristmas">Merry Christmas</option>
+      <option value="winterWaltz">Vals de Invierno</option>
+    </select>
+
+    <label class="volume-control" aria-label="Volumen de la música">
+      <span class="volume-icon" aria-hidden="true">Vol</span>
+      <input
+        id="volumeSlider"
+        type="range"
+        min="0"
+        max="100"
+        value="75"
+        aria-label="Ajustar volumen"
+      />
+    </label>
+
+    <button
+      id="audioToggle"
+      class="audio-btn"
+      type="button"
+      aria-pressed="false"
+      aria-label="Activar o pausar música navideña"
+    >
+      <span class="audio-icon" aria-hidden="true">♪</span>
+      <span class="audio-label">Música</span>
+    </button>
+  </div>
+
+  <main class="container">
+    <!-- Acceso directo discreto cuando ya completó el recorrido antes (sin 3D directo) -->
+    <div id="memoryBar" class="memory-bar hidden" role="region" aria-label="Acceso rápido al recuerdo guardado">
+      <span class="memory-label">Recuerdo guardado</span>
+      <div class="memory-actions">
+        <button id="quickLetterBtn" class="memory-pill" type="button">Leer carta</button>
+        <button id="quickVoucherBtn" class="memory-pill" type="button">Ver vale</button>
+      </div>
+    </div>
+
+    <header class="header">
+      <p class="eyebrow">25 de diciembre</p>
+      <h1 class="title">Feliz Navidad, <span>Shin Ha-ri</span></h1>
+    </header>
+
+    <!-- Esfera grande con escena invernal enriquecida + sushi exterior -->
+    <section class="stage" aria-label="Esfera de nieve interactiva">
+      <div
+        id="globeWrapper"
+        class="globe-wrapper"
+        role="button"
+        tabindex="0"
+        aria-label="Frotar o agitar la esfera de nieve"
+      >
+        <div class="globe-glass frosted" id="globeGlass">
+          <!-- Resplandor cálido progresivo del cielo -->
+          <div class="globe-sky-warmth" aria-hidden="true"></div>
+
+          <!-- Escena interior enriquecida (viewBox 360x360) -->
+          <svg
+            class="globe-scene"
+            viewBox="0 0 360 360"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <radialGradient id="skyBase" cx="50%" cy="38%" r="70%">
+                <stop offset="0%" stop-color="#451c2d" />
+                <stop offset="58%" stop-color="#220c16" />
+                <stop offset="100%" stop-color="#110409" />
+              </radialGradient>
+
+              <radialGradient id="lampHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffefb8" stop-opacity="1" />
+                <stop offset="38%" stop-color="#f6be5c" stop-opacity="0.52" />
+                <stop offset="100%" stop-color="#f6be5c" stop-opacity="0" />
+              </radialGradient>
+
+              <radialGradient id="windowGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffe79e" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#ffad4d" stop-opacity="0" />
+              </radialGradient>
+
+              <linearGradient id="mountainSnow" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#693648" />
+                <stop offset="100%" stop-color="#2c121d" />
+              </linearGradient>
+
+              <linearGradient id="snowMid" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f3e5d3" />
+                <stop offset="100%" stop-color="#d8c0a6" />
+              </linearGradient>
+
+              <linearGradient id="snowHill" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fff9f0" />
+                <stop offset="100%" stop-color="#e5d0b6" />
+              </linearGradient>
+
+              <linearGradient id="cabinWood" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#8b4e31" />
+                <stop offset="100%" stop-color="#582c1a" />
+              </linearGradient>
+            </defs>
+
+            <circle cx="180" cy="180" r="192" fill="url(#skyBase)" />
+
+            <!-- Capa 1 (lejana): luna creciente y estrellas -->
+            <g class="parallax-layer layer-stars">
+              <g transform="translate(248, 56)" opacity="0.82">
+                <circle cx="0" cy="0" r="14" fill="#ffe9b5" />
+                <circle cx="5" cy="-3" r="12.5" fill="#2c101c" />
+              </g>
+
+              <g fill="#fce7b2">
+                <circle class="star-twinkle s1" cx="78" cy="76" r="1.7" />
+                <circle class="star-twinkle s2" cx="128" cy="48" r="2.1" />
+                <circle class="star-twinkle s3" cx="186" cy="42" r="1.5" />
+                <circle class="star-twinkle s1" cx="294" cy="96" r="1.6" />
+                <circle class="star-twinkle s2" cx="102" cy="116" r="1.3" />
+                <circle class="star-twinkle s3" cx="222" cy="92" r="1.8" />
+                <circle class="star-twinkle s1" cx="164" cy="74" r="1.4" />
+                <circle class="star-twinkle s2" cx="56" cy="126" r="1.3" />
+                <circle class="star-twinkle s3" cx="274" cy="132" r="1.4" />
+              </g>
+            </g>
+
+            <!-- Capa 2 (media trasera): montañas, pinos y cabaña con humo -->
+            <g class="parallax-layer layer-back">
+              <path
+                d="M-20,235 L48,162 L112,216 L186,154 L256,214 L318,168 L382,235 Z"
+                fill="url(#mountainSnow)"
+                opacity="0.72"
+              />
+              <ellipse cx="180" cy="280" rx="200" ry="68" fill="url(#snowMid)" />
+
+              <g transform="translate(112, 166) scale(0.58)" opacity="0.88">
+                <polygon points="27,0 4,40 50,40" fill="#163528" />
+                <polygon points="27,22 0,66 54,66" fill="#122b20" />
+                <path d="M27,0 L16,18 Q27,22 38,18 Z" fill="#fff7eb" opacity="0.82" />
+              </g>
+              <g transform="translate(226, 174) scale(0.55)" opacity="0.85">
+                <polygon points="27,0 4,40 50,40" fill="#163528" />
+                <polygon points="27,22 0,66 54,66" fill="#122b20" />
+                <path d="M27,0 L16,18 Q27,22 38,18 Z" fill="#fff7eb" opacity="0.8" />
+              </g>
+
+              <g id="cabinGroup" transform="translate(132, 156)">
+                <g class="chimney-smoke" fill="#fff4e4">
+                  <circle class="smoke-puff p1" cx="76" cy="2" r="5" />
+                  <circle class="smoke-puff p2" cx="81" cy="-9" r="6.5" />
+                  <circle class="smoke-puff p3" cx="88" cy="-21" r="8" />
+                </g>
+
+                <rect x="69" y="8" width="13" height="24" rx="2" fill="#6b514a" />
+                <rect x="67" y="6" width="17" height="4" rx="1.5" fill="#fff8ee" />
+
+                <ellipse cx="48" cy="70" rx="52" ry="18" fill="url(#windowGlow)" />
+
+                <rect x="12" y="34" width="76" height="44" rx="2" fill="url(#cabinWood)" />
+                <g stroke="#442012" stroke-width="1.2" opacity="0.55">
+                  <line x1="12" y1="43" x2="88" y2="43" />
+                  <line x1="12" y1="52" x2="88" y2="52" />
+                  <line x1="12" y1="61" x2="88" y2="61" />
+                  <line x1="12" y1="70" x2="88" y2="70" />
+                </g>
+
+                <polygon points="50,6 10,36 90,36" fill="#703b23" />
+
+                <polygon points="50,0 2,38 14,38 50,11 86,38 98,38" fill="#472115" />
+                <path
+                  d="M50,-2 L0,35 Q8,42 18,37 L50,12 L82,37 Q92,42 100,35 Z"
+                  fill="#fff9f0"
+                />
+                <g fill="#f0f6fa" opacity="0.85">
+                  <polygon points="10,38 12,44 14,38" />
+                  <polygon points="22,36 23.5,41 25,36" />
+                  <polygon points="78,36 79.5,42 81,36" />
+                  <polygon points="88,38 90,44 92,38" />
+                </g>
+
+                <rect x="42" y="51" width="16" height="27" rx="2" fill="#462013" />
+                <circle cx="50" cy="60" r="4.2" fill="none" stroke="#22573e" stroke-width="2.2" />
+                <circle cx="50" cy="56" r="1.2" fill="#d93848" />
+                <circle cx="55" cy="65" r="1.1" fill="#ffd479" />
+
+                <g class="cabin-windows">
+                  <rect x="19" y="47" width="16" height="16" rx="1.5" fill="#ffdf8a" stroke="#3c1b10" stroke-width="1.6" />
+                  <line x1="27" y1="47" x2="27" y2="63" stroke="#3c1b10" stroke-width="1.3" />
+                  <line x1="19" y1="55" x2="35" y2="55" stroke="#3c1b10" stroke-width="1.3" />
+                  <rect x="65" y="47" width="16" height="16" rx="1.5" fill="#ffdf8a" stroke="#3c1b10" stroke-width="1.6" />
+                  <line x1="73" y1="47" x2="73" y2="63" stroke="#3c1b10" stroke-width="1.3" />
+                  <line x1="65" y1="55" x2="81" y2="55" stroke="#3c1b10" stroke-width="1.3" />
+                  <rect x="45" y="21" width="10" height="10" rx="1.5" fill="#ffe7a6" stroke="#3c1b10" stroke-width="1.4" />
+                  <line x1="50" y1="21" x2="50" y2="31" stroke="#3c1b10" stroke-width="1.1" />
+                </g>
+
+                <ellipse cx="50" cy="79" rx="44" ry="5" fill="#fffaf2" opacity="0.88" />
+              </g>
+
+              <g transform="translate(46, 152)">
+                <rect x="27" y="88" width="10" height="26" fill="#4b2e21" />
+                <polygon points="32,0 6,44 58,44" fill="#1d4936" />
+                <polygon points="32,24 0,70 64,70" fill="#173b2c" />
+                <polygon points="32,48 -6,96 70,96" fill="#123023" />
+                <path d="M32,0 L19,21 Q32,26 45,21 Z" fill="#fff8ee" opacity="0.93" />
+                <path d="M12,42 Q32,49 52,42 L46,35 Q32,40 18,35 Z" fill="#fff8ee" opacity="0.78" />
+                <path d="M4,68 Q32,75 60,68 L53,61 Q32,66 11,61 Z" fill="#fff8ee" opacity="0.65" />
+                <circle class="tree-light l1" cx="25" cy="34" r="2.6" fill="#ffd166" />
+                <circle class="tree-light l2" cx="41" cy="52" r="2.6" fill="#ff8f66" />
+                <circle class="tree-light l3" cx="20" cy="64" r="2.6" fill="#ffe8a3" />
+                <circle class="tree-light l4" cx="46" cy="78" r="2.6" fill="#ffd166" />
+                <circle class="tree-light l2" cx="31" cy="84" r="2.4" fill="#ff758f" />
+                <circle class="tree-light l1" cx="15" cy="86" r="2.3" fill="#ffe8a3" />
+              </g>
+
+              <g transform="translate(260, 174) scale(0.84)">
+                <rect x="25" y="80" width="9" height="24" fill="#4b2e21" />
+                <polygon points="29,0 4,42 54,42" fill="#1f4e3a" />
+                <polygon points="29,24 -2,68 60,68" fill="#173a2b" />
+                <polygon points="29,46 -6,88 64,88" fill="#123023" />
+                <path d="M29,0 L17,20 Q29,24 41,20 Z" fill="#fff8ee" opacity="0.9" />
+                <path d="M10,41 Q29,47 48,41 L42,35 Q29,39 16,35 Z" fill="#fff8ee" opacity="0.72" />
+                <circle class="tree-light l3" cx="31" cy="36" r="2.6" fill="#ffd166" />
+                <circle class="tree-light l1" cx="19" cy="58" r="2.6" fill="#ff9f68" />
+                <circle class="tree-light l4" cx="42" cy="66" r="2.4" fill="#ffe8a3" />
+                <circle class="tree-light l2" cx="26" cy="76" r="2.4" fill="#ff758f" />
+              </g>
+            </g>
+
+            <!-- Capa 3 (frontal): colina delantera, huellas, banca y farol -->
+            <g class="parallax-layer layer-front">
+              <path
+                d="M-24,264 Q90,236 180,254 T384,258 L384,380 L-24,380 Z"
+                fill="url(#snowHill)"
+              />
+
+              <ellipse
+                class="lamp-ground-glow"
+                cx="240"
+                cy="272"
+                rx="56"
+                ry="16"
+                fill="url(#windowGlow)"
+              />
+
+              <g id="footprintsGroup" fill="#c7ae95">
+                <g class="footprint-step" data-footprint="1">
+                  <ellipse cx="182" cy="244" rx="3.2" ry="1.8" transform="rotate(14 182 244)" />
+                  <ellipse cx="174" cy="251" rx="3.4" ry="1.9" transform="rotate(18 174 251)" />
+                </g>
+                <g class="footprint-step" data-footprint="2">
+                  <ellipse cx="164" cy="257" rx="3.5" ry="2" transform="rotate(16 164 257)" />
+                  <ellipse cx="154" cy="264" rx="3.6" ry="2.1" transform="rotate(12 154 264)" />
+                </g>
+                <g class="footprint-step" data-footprint="3">
+                  <ellipse cx="143" cy="270" rx="3.7" ry="2.1" transform="rotate(10 143 270)" />
+                  <ellipse cx="132" cy="277" rx="3.9" ry="2.2" transform="rotate(6 132 277)" />
+                </g>
+                <g class="footprint-step" data-footprint="4">
+                  <ellipse cx="122" cy="285" rx="4" ry="2.3" transform="rotate(-4 122 285)" />
+                  <ellipse cx="134" cy="292" rx="4.1" ry="2.3" transform="rotate(-10 134 292)" />
+                </g>
+                <g class="footprint-step" data-footprint="5">
+                  <ellipse cx="150" cy="296" rx="4.2" ry="2.3" transform="rotate(-6 150 296)" />
+                  <ellipse cx="166" cy="299" rx="4.2" ry="2.4" transform="rotate(0 166 299)" />
+                </g>
+              </g>
+
+              <g transform="translate(88, 240)">
+                <ellipse cx="34" cy="34" rx="34" ry="5" fill="rgba(74, 37, 24, 0.16)" />
+                <rect x="6" y="16" width="4.5" height="18" fill="#4a2518" />
+                <rect x="57" y="16" width="4.5" height="18" fill="#4a2518" />
+                <rect x="0" y="14" width="68" height="6" rx="2.5" fill="#7a3e28" />
+                <rect x="3" y="3" width="62" height="6" rx="2.5" fill="#8f4b31" />
+                <rect x="10" y="9" width="3.5" height="7" fill="#5c2d1d" />
+                <rect x="54" y="9" width="3.5" height="7" fill="#5c2d1d" />
+                <path d="M3,3 Q34,-1 65,3 Q63,7 34,6 Q7,7 3,3 Z" fill="#fffaf2" opacity="0.9" />
+              </g>
+
+              <g id="lampGroup" transform="translate(232, 146)">
+                <circle
+                  id="lampGlow"
+                  class="lamp-glow"
+                  cx="10"
+                  cy="20"
+                  r="64"
+                  fill="url(#lampHalo)"
+                />
+                <rect x="8" y="32" width="4.5" height="94" fill="#291915" />
+                <rect x="4" y="120" width="12.5" height="7" rx="2.5" fill="#3e2720" />
+                <rect x="6" y="30" width="8.5" height="4" rx="1" fill="#3e2720" />
+                <polygon points="10,4 0,14 20,14" fill="#291915" />
+                <circle cx="10" cy="3" r="2" fill="#291915" />
+                <polygon points="2.5,14 17.5,14 15,31 5,31" fill="#ffe9a8" />
+                <line x1="10" y1="14" x2="10" y2="31" stroke="#3c231b" stroke-width="1.2" />
+                <rect x="3.5" y="30" width="13" height="3.5" rx="1" fill="#291915" />
+                <circle cx="10" cy="22" r="4.2" fill="#fffdf2" />
+              </g>
+            </g>
+          </svg>
+
+          <!-- Canvas de nieve interior -->
+          <canvas id="snowCanvas" width="380" height="380" aria-hidden="true"></canvas>
+
+          <!-- Canvas interactivo de escarcha -->
+          <canvas id="frostCanvas" class="frost-canvas" width="380" height="380" aria-hidden="true"></canvas>
+
+          <div id="frostHint" class="frost-hint-wrap" aria-hidden="true">
+            <span class="frost-hint">Frota o haz clic para desempañar</span>
+          </div>
+
+          <div class="glass-shine" aria-hidden="true"></div>
+        </div>
+
+        <div class="globe-base">
+          <div class="base-rim"></div>
+          <div class="nameplate">
+            <span>Shin Ha-ri</span>
+          </div>
+          <div class="base-foot"></div>
+        </div>
+      </div>
+
+      <!-- Rollo de sushi navideño FUERA de la esfera -->
+      <button
+        id="sushiSurprise"
+        class="sushi-surprise"
+        type="button"
+        aria-hidden="true"
+        tabindex="-1"
+        aria-label="Abrir vale por una cita de sushi"
+      >
+        <svg
+          class="sushi-svg"
+          viewBox="0 0 130 120"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <ellipse cx="64" cy="108" rx="40" ry="7" fill="rgba(12, 3, 5, 0.45)" />
+          <line x1="16" y1="88" x2="112" y2="52" stroke="#c9935b" stroke-width="4" stroke-linecap="round" />
+          <line x1="20" y1="98" x2="116" y2="66" stroke="#b57d45" stroke-width="4" stroke-linecap="round" />
+          <rect x="30" y="54" width="66" height="46" rx="14" fill="#1d2f24" stroke="#101c15" stroke-width="2" />
+          <ellipse cx="63" cy="56" rx="33" ry="14" fill="#fff9ef" stroke="#1d2f24" stroke-width="2.5" />
+          <ellipse cx="56" cy="56" rx="11" ry="6" fill="#f27a54" />
+          <path d="M51,54 Q56,51 62,55" stroke="#ffd2b8" stroke-width="1.4" fill="none" />
+          <ellipse cx="71" cy="55" rx="7" ry="4.5" fill="#7cb342" />
+          <ellipse cx="65" cy="60" rx="6" ry="3.2" fill="#f7c873" />
+          <circle cx="51" cy="80" r="2.6" fill="#fff9ef" />
+          <circle cx="75" cy="80" r="2.6" fill="#fff9ef" />
+          <ellipse cx="45" cy="84" rx="3.8" ry="2" fill="#f28482" opacity="0.7" />
+          <ellipse cx="81" cy="84" rx="3.8" ry="2" fill="#f28482" opacity="0.7" />
+          <path d="M59,83 Q63,87 67,83" stroke="#fff9ef" stroke-width="2" stroke-linecap="round" fill="none" />
+          <g transform="translate(36, 10) rotate(-8 28 36)">
+            <path d="M12,38 Q26,4 54,18 Q40,26 46,38 Z" fill="#b91c2e" />
+            <path d="M12,38 Q26,8 46,16" stroke="#dc2f42" stroke-width="2" fill="none" opacity="0.6" />
+            <rect x="7" y="34" width="44" height="10" rx="5" fill="#fff6ea" />
+            <circle cx="55" cy="18" r="6" fill="#fff6ea" />
+          </g>
+          <g fill="#f5cf7a">
+            <path d="M18,36 L20,41 L25,43 L20,45 L18,50 L16,45 L11,43 L16,41 Z" />
+            <path d="M108,26 L109.5,29.5 L113,31 L109.5,32.5 L108,36 L106.5,32.5 L103,31 L106.5,29.5 Z" />
+          </g>
+        </svg>
+        <span class="sushi-caption">Tócame · Vale</span>
+      </button>
+    </section>
+
+    <!-- Panel de mensaje progresivo -->
+    <section class="message-card" aria-live="polite">
+      <div class="progress-dots" id="progressDots" aria-label="Progreso del mensaje">
+        <span class="dot" data-step="1"></span>
+        <span class="dot" data-step="2"></span>
+        <span class="dot" data-step="3"></span>
+        <span class="dot" data-step="4"></span>
+        <span class="dot" data-step="5"></span>
+      </div>
+
+      <p id="messageText" class="message-text">
+        El cristal está empañado por el frío invernal. Frota la esfera o haz clic en ella para despejarla, agitar la nieve y descubrir lo que guardé aquí para ti.
+      </p>
+
+      <p id="signatureLine" class="signature-line" aria-hidden="true">
+        — Kang Tae-moo
+      </p>
+
+      <div class="controls">
+        <button id="shakeBtn" class="btn-primary" type="button">
+          Desempañar y agitar
+        </button>
+        <button id="readAllBtn" class="btn-secondary hidden" type="button">
+          Leer carta completa
+        </button>
+        <!-- Solo se desbloquea al terminar de leer toda la carta desde la esfera -->
+        <button id="explore3DBtn" class="btn-explore hidden" type="button" disabled>
+          Explorar en 3D
+        </button>
+        <button id="resetBtn" class="btn-ghost hidden" type="button">
+          Volver al inicio
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal con la carta completa + descarga en PNG -->
+  <div
+    id="letterModal"
+    class="modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-paper">
+      <button
+        id="closeModalBtn"
+        class="modal-close"
+        type="button"
+        aria-label="Cerrar carta"
+      >
+        &times;
+      </button>
+
+      <p class="modal-date">Navidad · 25 de diciembre</p>
+      <h2 id="modalTitle" class="modal-title">Para Shin Ha-ri</h2>
+
+      <div class="modal-body" id="modalBody"></div>
+
+      <div class="modal-footer">
+        <p class="modal-sign">Con cariño,<br /><span>Kang Tae-moo</span></p>
+      </div>
+
+      <div class="modal-actions">
+        <button id="downloadCardBtn" class="btn-primary btn-download" type="button">
+          Guardar tarjeta (.png)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal interactivo: Vale por una cita de sushi + descarga en PNG -->
+  <div
+    id="sushiModal"
+    class="modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sushiModalTitle"
+  >
+    <div class="voucher-card">
+      <button
+        id="closeSushiModalBtn"
+        class="modal-close"
+        type="button"
+        aria-label="Cerrar vale de sushi"
+      >
+        &times;
+      </button>
+
+      <div class="voucher-badge">Vale Navideño · Sin vencimiento</div>
+      <h2 id="sushiModalTitle" class="voucher-title">Cita de Sushi</h2>
+      <p class="voucher-subtitle">
+        Válido para <strong>Shin Ha-ri</strong>, para canjear en cuanto el tiempo nos vuelva a encontrar.
+      </p>
+
+      <div class="voucher-divider" aria-hidden="true">
+        <span></span>
+        <i>✦</i>
+        <span></span>
+      </div>
+
+      <div class="voucher-note-box">
+        <p class="voucher-note-label">Reporte del aprendiz de palillos:</p>
+        <p id="sushiProgressNote" class="voucher-note-text">
+          Nivel actual: ya casi no se me desarma el rollo al sumergirlo en salsa de soya.
+        </p>
+      </div>
+
+      <div class="voucher-actions">
+        <button id="nextSushiNoteBtn" class="btn-secondary" type="button">
+          Otra actualización
+        </button>
+        <button id="downloadVoucherBtn" class="btn-primary btn-download" type="button">
+          Guardar vale (.png)
+        </button>
+      </div>
+
+      <p class="voucher-sign">Firmado: <span>Kang Tae-moo</span></p>
+    </div>
+  </div>
+
+  <!-- Visor inmersivo 3D dentro de la esfera (WASD en PC / Joystick en móvil) -->
+  <div
+    id="explore3DModal"
+    class="explore-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="explore3DTitle"
+  >
+    <canvas id="explore3DCanvas" class="explore-canvas"></canvas>
+
+    <!-- HUD superior -->
+    <div class="explore-hud-top">
+      <div class="explore-title-group">
+        <h2 id="explore3DTitle" class="explore-title">Dentro de la esfera</h2>
+        <p id="exploreControlsHint" class="explore-hint">
+          Usa WASD para caminar · Arrastra para mirar
+        </p>
+      </div>
+
+      <div class="explore-hud-actions">
+        <button
+          id="toggleJoystickBtn"
+          class="hud-btn"
+          type="button"
+          aria-pressed="false"
+          title="Mostrar u ocultar joystick en pantalla"
+        >
+          Joystick
+        </button>
+        <button id="resetView3DBtn" class="hud-btn" type="button" title="Volver al centro">
+          Recentrar
+        </button>
+        <button id="closeExplore3DBtn" class="hud-btn hud-btn-exit" type="button">
+          Salir
+        </button>
+      </div>
+    </div>
+
+    <!-- Tarjeta flotante al acercarse a detalles del mundo 3D -->
+    <div id="exploreDiscovery" class="explore-discovery hidden" aria-live="polite">
+      <span id="discoveryTag" class="discovery-tag"></span>
+      <p id="discoveryText" class="discovery-text"></p>
+    </div>
+
+    <!-- Mensaje de respaldo si se abre sin conexión a internet -->
+    <div id="exploreFallback" class="explore-fallback hidden">
+      <p>Necesitas conexión a internet la primera vez para cargar el motor 3D de la esfera.</p>
+      <button id="fallbackCloseBtn" class="btn-primary" type="button">Volver</button>
+    </div>
+
+    <!-- Joystick virtual (automático en celular/tablet o activable en PC) -->
+    <div id="joystickZone" class="joystick-zone hidden" aria-label="Joystick de movimiento">
+      <div id="joystickBase" class="joystick-base">
+        <div id="joystickKnob" class="joystick-knob"></div>
+      </div>
+      <span class="joystick-label">Mover</span>
+    </div>
+
+    <!-- Indicador de teclas en PC -->
+    <div id="wasdIndicator" class="wasd-indicator" aria-hidden="true">
+      <span class="keycap" data-key="w">W</span>
+      <div class="wasd-row">
+        <span class="keycap" data-key="a">A</span>
+        <span class="keycap" data-key="s">S</span>
+        <span class="keycap" data-key="d">D</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motor 3D Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
